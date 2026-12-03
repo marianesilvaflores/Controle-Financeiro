@@ -28,12 +28,17 @@ O sistema permite gerenciar contas, categorias, receitas e despesas, além de co
 
 É necessário ter Node.js, npm e Docker instalados.
 
-1. Execute `npm install` para instalar as dependências.
-2. Copie `.env.example` para `.env`.
-3. Execute `npm run dev` para iniciar o MongoDB e a API.
-4. A API estará disponível em http://localhost:3000.
+A API fica na pasta `ptas`. Todos os comandos abaixo devem ser executados dentro dela.
+
+1. Execute `cd ptas` para entrar na pasta da API.
+2. Execute `npm install` para instalar as dependências.
+3. Copie `.env.example` para `.env`.
+4. Execute `npm run dev` para iniciar o MongoDB e a API.
+5. A API estará disponível em http://localhost:3000.
 
 Para executar sem monitorar alterações, utilize `npm run db:up` e depois `npm start`.
+
+O arquivo `ptas/requisicoes.http` tem exemplos de requisições, já com cadastro, login e o token.
 
 ## Usuários e login
 
@@ -71,7 +76,7 @@ O token é recebido após o login e possui validade de oito horas.
 | GET | /contas/:id | Consultar conta pelo ID |
 | POST | /contas | Cadastrar conta |
 | PATCH | /contas/:id | Atualizar conta |
-| DELETE | /contas/:id | Excluir conta |
+| DELETE | /contas/:id | Excluir conta (somente se não tiver lançamentos) |
 
 Para cadastrar uma conta, envie:
 
@@ -164,7 +169,7 @@ GET /relatorios/extrato?inicio=2026-11-01&fim=2026-11-30
 | 400 | Dados inválidos |
 | 401 | Autenticação ausente, inválida ou expirada |
 | 404 | Recurso não encontrado |
-| 409 | Email já cadastrado |
+| 409 | Email já cadastrado ou conta com lançamentos |
 | 500 | Erro interno do servidor |
 
 ## Estrutura MVC
@@ -178,7 +183,7 @@ Routes -> Controllers -> Services -> Models
 - Services: executam as regras de negócio.
 - Models: realizam as operações no MongoDB.
 
-A conexão com o MongoDB fica em `src/config/mongodb.js`.
+A conexão com o MongoDB fica em `ptas/src/config/mongodb.js`.
 
 Todos os Models possuem as seguintes funções:
 
@@ -207,7 +212,7 @@ Atenção: o comando db:reset apaga os dados armazenados nesse volume.
 
 ## Testes automatizados
 
-Com o MongoDB iniciado, execute:
+Com o MongoDB iniciado, execute dentro da pasta `ptas`:
 
 ```bash
 npm test
@@ -221,6 +226,7 @@ São testados:
 - Consulta, atualização e exclusão.
 - Validação dos dados.
 - Isolamento por usuário.
+- Bloqueio da exclusão de contas com lançamentos.
 - Saldo por conta.
 - Extrato por período.
 - Relatórios por categoria e por mês.

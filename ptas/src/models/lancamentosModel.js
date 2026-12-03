@@ -4,7 +4,15 @@ async function inserir(lancamento) {
   const documento = { ...lancamento };
   await obterBanco().collection('lancamentos').insertOne(documento);
 
-  return documento;
+  return lancamento;
+}
+
+async function existeNaConta(contaId, usuarioId) {
+  const lancamento = await obterBanco()
+    .collection('lancamentos')
+    .findOne({ contaId, usuarioId }, { projection: { _id: 1 } });
+
+  return lancamento !== null;
 }
 
 async function buscarTodas(usuarioId) {
@@ -46,5 +54,6 @@ module.exports = {
   buscarTodas,
   buscarPorId,
   atualizar,
-  remover
+  remover,
+  existeNaConta
 };

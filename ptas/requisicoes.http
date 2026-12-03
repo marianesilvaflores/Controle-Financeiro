@@ -1,6 +1,30 @@
+### Cadastrar usuário
+POST http://localhost:3000/usuarios
+Content-Type: application/json
+
+{
+  "nome": "Maria",
+  "email": "maria@exemplo.com",
+  "senha": "senha12345"
+}
+
+### Fazer login (o token fica salvo na variável abaixo)
+# @name login
+POST http://localhost:3000/usuarios/login
+Content-Type: application/json
+
+{
+  "email": "maria@exemplo.com",
+  "senha": "senha12345"
+}
+
+###
+@token = {{login.response.body.token}}
+
 ### Cadastrar conta
 POST http://localhost:3000/contas
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "nome": "Carteira",
@@ -9,11 +33,12 @@ Content-Type: application/json
 
 ### Listar contas
 GET http://localhost:3000/contas
+Authorization: Bearer {{token}}
 
 ### Criar categoria
 POST http://localhost:3000/categorias
 Content-Type: application/json
-Authorization: Bearer COLE_O_TOKEN_AQUI
+Authorization: Bearer {{token}}
 
 {
   "nome": "Salário",
@@ -22,4 +47,30 @@ Authorization: Bearer COLE_O_TOKEN_AQUI
 
 ### Listar categorias
 GET http://localhost:3000/categorias
-Authorization: Bearer COLE_O_TOKEN_AQUI
+Authorization: Bearer {{token}}
+
+### Cadastrar lançamento (troque os IDs por uma conta e uma categoria suas)
+POST http://localhost:3000/lancamentos
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "descricao": "Salário de novembro",
+  "tipo": "receita",
+  "valorCentavos": 300000,
+  "data": "2026-11-05",
+  "contaId": "COLE_O_ID_DA_CONTA",
+  "categoriaId": "COLE_O_ID_DA_CATEGORIA"
+}
+
+### Listar lançamentos
+GET http://localhost:3000/lancamentos
+Authorization: Bearer {{token}}
+
+### Extrato por período
+GET http://localhost:3000/relatorios/extrato?inicio=2026-11-01&fim=2026-11-30
+Authorization: Bearer {{token}}
+
+### Totais mensais
+GET http://localhost:3000/relatorios/mensal
+Authorization: Bearer {{token}}

@@ -4,15 +4,15 @@
 
 ## Onde fica este trabalho
 
-Este trabalho (PTAC4, individual) está na pasta `ptac4/` do repositório do grupo do PTAS3. Os arquivos do PTAS3 (`src/`, `package.json` e o README da raiz) **não foram alterados**.
+Este trabalho (PTAC4, individual) está na pasta `ptac4/` do repositório do grupo do PTAS3. A API do PTAS3 está na pasta `ptas/`.
 
 ## Opção de API usada
 
 **Opção A:** API Express.
 
-A API do grupo (PTAS3) está em `src/`, na raiz do repositório. Ela ainda não tinha a rota de lançamentos nem o formato de resposta que o enunciado do PTAC4 pede, então foi feita uma **cópia adaptada** em `ptac4/server/`, com:
+A API do grupo (PTAS3) está em `ptas/src/` e guarda os dados no **MongoDB**. Para o PTAC4 ela recebeu:
 
-- a rota de lançamentos (GET, POST, PUT e DELETE);
+- a rota `PUT` de lançamentos (além de GET, POST, PATCH e DELETE);
 - CORS liberado para `http://localhost:5173`;
 - todas as rotas em `/api/v1`;
 - listas no formato `{ data, meta }` e erros no formato `{ type, message }`.
@@ -51,13 +51,16 @@ O app mostra e recebe o valor em reais (`25,50`) e converte para centavos antes 
 
 ## Como rodar
 
-São necessários dois terminais, a partir da raiz do repositório.
+São necessários Node.js, npm e Docker (para o MongoDB), e dois terminais, a partir da raiz do repositório.
 
 **1. API** (porta 3000):
 
-    cd ptac4/server
+    cd ptas
     npm install
-    npm start
+    cp .env.example .env
+    npm run dev
+
+O `npm run dev` inicia o MongoDB pelo Docker e depois a API.
 
 **2. Cliente** (porta 5173):
 
@@ -67,7 +70,7 @@ São necessários dois terminais, a partir da raiz do repositório.
 
 Abra `http://localhost:5173`.
 
-**Atenção:** a API guarda os dados **em memória**. Ao reiniciá-la, usuários, contas e lançamentos são apagados. Depois de reiniciar, crie o usuário de novo e use o botão "Criar conta e categorias padrão" para começar.
+Na primeira vez, crie um usuário na tela de login e use o botão "Criar conta e categorias padrão" para começar. Os dados ficam salvos no MongoDB (volume Docker `controle-financeiro-data`), então reiniciar a API não apaga nada.
 
 ## Como rodar os testes
 
@@ -85,8 +88,8 @@ Há testes de funções (Vitest) e de componentes (Testing Library), nos arquivo
         components/             Login, Painel, FormLancamento, CartaoLancamento,
                                 ListaLancamentos, BuscaLancamentos
         utils/                  funções puras (formatos, validação, busca)
-      server/
-        server.js, routes/, middlewares/, dados/, utils/
+    ptas/                       API (Express + MongoDB), usada pelo cliente
+      src/ app.js, routes/, controllers/, services/, models/, middlewares/
 
 ## NoSQL vs SQL
 
@@ -105,7 +108,7 @@ Exemplo de documento devolvido pela API em `POST /lancamentos`:
 }
 ```
 
-No MongoDB (NoSQL), os dados são guardados como **documentos**: objetos parecidos com JSON, como o de cima, que podem ter campos diferentes de um documento para outro. Os documentos ficam agrupados em **coleções**. A coleção `lancamentos` seria o equivalente a uma tabela do SQL, mas sem colunas fixas, e cada documento seria o equivalente a uma linha. Neste projeto a API ainda guarda os dados em listas na memória (sem banco), mas cada item tem o formato de documento e cada lista funciona como uma coleção.
+No MongoDB (NoSQL), os dados são guardados como **documentos**: objetos parecidos com JSON, como o de cima, que podem ter campos diferentes de um documento para outro. Os documentos ficam agrupados em **coleções**. A coleção `lancamentos` seria o equivalente a uma tabela do SQL, mas sem colunas fixas, e cada documento seria o equivalente a uma linha. Neste projeto a API guarda os dados no MongoDB, cada um em sua coleção (`usuarios`, `contas`, `categorias`, `lancamentos` e `sessoes`).
 
 Sobre os ids: no MongoDB o `_id` é um **ObjectId**, um texto de 24 caracteres hexadecimais (como `672a1f9c8e4b3d2a1c0b9e77`) gerado pelo banco. No SQL e no JSONPlaceholder o `id` costuma ser um **número** que cresce de 1 em 1 (1, 2, 3...). Esta API usa **UUID** (texto de 36 caracteres, gerado por `crypto.randomUUID()`): como o ObjectId, é um texto único e difícil de adivinhar, e não é sequencial como o número do SQL. Por isso o front-end sempre trata o `id` como **texto**.
 
@@ -115,4 +118,4 @@ Por @analiviarodriguess:
 
 - Todo o **front-end** (`ptac4/client`): login, painel, formulário de cadastro e edição, lista, busca, validação e o helper `src/api.js`.
 - Os **testes** do front-end.
-- Na cópia da API (`ptac4/server`): rota de lançamentos, CORS, prefixo `/api/v1`, formatos `{ data, meta }` e `{ type, message }`, e o teste automático `teste.js`.
+- Na API (`ptas/src`): rota `PUT` de lançamentos, CORS, prefixo `/api/v1` e formatos `{ data, meta }` e `{ type, message }`.

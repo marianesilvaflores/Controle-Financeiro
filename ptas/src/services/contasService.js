@@ -1,5 +1,6 @@
 const crypto = require('node:crypto');
 const contasModel = require('../models/contasModel');
+const lancamentosModel = require('../models/lancamentosModel');
 
 function gerarErro(mensagem, status) {
   const erro = new Error(mensagem);
@@ -101,6 +102,15 @@ async function atualizar(id, usuarioId, dados) {
 }
 
 async function excluir(id, usuarioId) {
+  await buscarPorId(id, usuarioId);
+
+  if (await lancamentosModel.existeNaConta(id, usuarioId)) {
+    throw gerarErro(
+      'A conta possui lançamentos e não pode ser excluída.',
+      409
+    );
+  }
+
   const excluiu = await contasModel.remover(id, usuarioId);
 
   if (!excluiu) {
