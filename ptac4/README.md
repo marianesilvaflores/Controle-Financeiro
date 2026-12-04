@@ -4,7 +4,7 @@
 
 ## Onde fica este trabalho
 
-Este trabalho (PTAC4, individual) está na pasta `ptac4/` do repositório do grupo do PTAS3. A API do PTAS3 está na pasta `ptas/`.
+Este trabalho (PTAC4, em trio) está na pasta `ptac4/` do repositório do grupo do PTAS3. A API do PTAS3 está na pasta `ptas/`.
 
 ## Opção de API usada
 
